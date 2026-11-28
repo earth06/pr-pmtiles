@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>降水分布 | 解析・予報マップ</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/deck.gl@9.1.14/dist.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pmtiles@4.3.0/dist/pmtiles.js"></script>
+  <script defer src="/viewer.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity">
+      <span class="rain-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><h1>降水分布</h1><p>気象庁 解析雨量・降水短時間予報</p></div>
+    </div>
+    <div class="base-time"><span>基準時刻（日本時間）</span><time id="base-time">—</time></div>
+  </header>
+  <main>
+    <div id="map" aria-label="国土地理院の標準地図と降水分布"></div>
+    <p id="status" role="status">降水データを読み込んでいます…</p>
+    <section id="legend" class="panel legend" aria-label="降水強度の凡例" hidden>
+      <h2>降水強度 <small>mm/h</small></h2>
+      <ul id="scale"></ul>
+    </section>
+    <section id="timeline" class="panel timeline" aria-label="降水分布の時刻選択" hidden>
+      <div class="timeline-head">
+        <div class="valid-time" aria-live="polite">
+          <time id="valid-time"></time>
+          <span id="kind"></span>
+        </div>
+        <div class="transport">
+          <button id="prev" aria-label="1時間前" title="1時間前"><i class="back"></i></button>
+          <button id="play" aria-label="連続再生" title="連続再生"><i></i><span>再生</span></button>
+          <button id="next" aria-label="1時間後" title="1時間後"><i class="forward"></i></button>
+        </div>
+      </div>
+      <div id="frames" role="group" aria-label="表示時刻（日本時間）"></div>
+    </section>
+  </main>
+</body>
+</html>
