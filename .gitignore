@@ -1,3 +1,5 @@
 __pycache__/
 /.venv/
 /data/rain.pmtiles
+/data/wind.zarr
+/data/.wind.zarr-versions/

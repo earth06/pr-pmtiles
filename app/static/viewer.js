@@ -98,7 +98,7 @@ function showTimeline(timestamps, render) {
     byId("next").disabled = index === last;
     Array.from(byId("frames").children).forEach((button, i) =>
       button.setAttribute("aria-pressed", String(i === index)));
-    render(index);
+    render(index, timer !== null);
   }
   function step(index) {
     stop();
@@ -114,13 +114,17 @@ function showTimeline(timestamps, render) {
   byId("prev").onclick = () => step(frame - 1);
   byId("next").onclick = () => step(frame + 1);
   play.onclick = () => {
-    if (timer !== null) return stop();
+    if (timer !== null) {
+      stop();
+      render(frame, false);
+      return;
+    }
     play.classList.add("playing");
     play.title = "一時停止";
     play.setAttribute("aria-label", play.title);
     play.lastElementChild.textContent = "停止";
-    select((frame + 1) % times.length);
     timer = setInterval(() => select((frame + 1) % times.length), 1000);
+    select((frame + 1) % times.length);
   };
   const base = byId("base-time");
   base.dateTime = timestamps[0];
@@ -168,7 +172,7 @@ async function start() {
   const rainLayer = createRainLayer(archive, header, metadata);
   byId("status").hidden = true;
   showLegend(metadata);
-  showTimeline(metadata.times, frame => overlay.setProps({layers: [rainLayer(frame)]}));
+  showTimeline(metadata.times, windTimeline(overlay, rainLayer, metadata.times));
 }
 
 start().catch(error => {

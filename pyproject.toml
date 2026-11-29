@@ -16,6 +16,8 @@ dependencies = [
     "pillow>=13.0.0",
     "pmtiles>=3.8.1",
     "pyarrow>=26.0.1",
+    "pygrib>=2.1.8",
     "uvicorn>=0.55.0",
     "xarray>=2026.9.0",
+    "zarr>=3,<4",
 ]
