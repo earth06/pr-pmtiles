@@ -35,7 +35,7 @@ class JMA_NOWC(JMA_SRF):
     rr_attrs = {"units": "mm/h", "long_name": "Precipitation intensity"}
 
     @classmethod
-    def read_file(cls, filepath):
+    def read_file(cls, filepath, interval="5min"):
         """Read the twelve five-minute forecasts in a JMA NOWC GRIB2 message.
 
         Args:
@@ -48,6 +48,13 @@ class JMA_NOWC(JMA_SRF):
         Raises:
             ValueError: If the message is incomplete or uses an unsupported layout.
         """
+        match interval:
+            case "5min":
+                N_STEP=12
+            case "10min":
+                N_STEP=6
+            case _:
+                raise ValueError("intervalには5minか10minを指定してください。")
         with open(filepath, "rb") as stream:
             header = stream.read(16)
             if header[:4] != b"GRIB" or header[6:8] != b"\x00\x02":
@@ -68,9 +75,9 @@ class JMA_NOWC(JMA_SRF):
             south, east = unpack_from(">II", grid, 55)
             dx, dy = unpack_from(">II", grid, 63)
 
-            values = np.empty((12, ny, nx), dtype=np.float32)
+            values = np.empty((N_STEP, ny, nx), dtype=np.float32)
             times = []
-            for frame in range(12):
+            for frame in range(N_STEP):
                 product = _section(stream, 4, 82)
                 if unpack_from(">H4B", product, 7) != (50008, 1, 203, 2, 151):
                     raise ValueError("Expected JMA NOWC precipitation intensity (template 4.50008, parameter 203)")
