@@ -8,6 +8,8 @@ else:
     from jma_radar_core import decode_int16, decode_int32, unpack_runlength
 
 class JMA_SRF():
+    title = "JMA sort term rain forecast"
+    rr_attrs = {"units": "[mm/hr]", "long name": "Short term rain forecast 1-6H"}
     @classmethod
     def read_file(self,filepath):
         with open(filepath,"br") as f:
@@ -63,15 +65,17 @@ class JMA_SRF():
             jmasrf=JMA_SRF(values,nx,ny,timestamp,x0,xe,dx,y0,ye,dy,RR)
         return jmasrf
     
-    def __init__(self,values,nx,ny,timestamp,x0,xe,dx,y0,ye,dy,RR):
+    def __init__(self,values,nx,ny,timestamp,x0,xe,dx,y0,ye,dy,RR, *, valid_times=None):
         self.nx=nx
         self.ny=ny
         self.RR=RR
-        values[values==-999.9]=np.nan
+        for field in values:
+            field[field == -999.9] = np.nan
         self.values=values
         self.time=pd.to_datetime(timestamp)
-        self.datetime=pd.date_range(self.time+pd.offsets.Hour(1)
-                                   ,self.time+pd.offsets.Hour(6),freq="h")
+        if valid_times is None:
+            valid_times = pd.date_range(self.time + pd.offsets.Hour(1), periods=6, freq="h")
+        self.datetime = pd.DatetimeIndex(valid_times)
         self.lat=np.linspace(y0,ye,ny)
         self.lon=np.linspace(x0,xe,nx)
 
@@ -80,13 +84,13 @@ class JMA_SRF():
         return xx,yy
 
     def to_xarray(self):
-        values={"rr":(["time","lat","lon"],self.values,{"units":"[mm/hr]","long name":"Short term rain forecast 1-6H"})}
+        values={"rr":(["time","lat","lon"],self.values,self.rr_attrs)}
         coords={
             "time":self.datetime,
             "lat":(("lat",self.lat,{"units":"degrees_north"})),
             "lon":(("lon",self.lon,{"units":"degrees_east"}))
         }
-        attrs={"title":"JMA sort term rain forecast","timezone":"UTC"}
+        attrs={"title":self.title,"timezone":"UTC"}
         ds=xr.Dataset(
             values,
             coords,

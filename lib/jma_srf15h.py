@@ -2,8 +2,12 @@ import xarray as xr
 import numpy as np
 import pandas as pd
 from numba import jit
-from jma_radar_core import decode_int16,decode_int32,unpack_runlength
-from jma_srf import JMA_SRF
+if __package__:
+    from .jma_radar_core import decode_int16, decode_int32, unpack_runlength
+    from .jma_srf import JMA_SRF
+else:
+    from jma_radar_core import decode_int16, decode_int32, unpack_runlength
+    from jma_srf import JMA_SRF
 class JMA_SRF15H(JMA_SRF):
     @classmethod
     def read_file(self,filepath):
