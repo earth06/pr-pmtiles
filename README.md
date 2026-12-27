@@ -31,3 +31,16 @@ uv run uvicorn app.main:app
 - WebGL 2のTransform Feedbackで粒子を更新し、短い軌跡を降水の上に描きます。表示速度はズームに合わせて調整し、同じ表示範囲内では風速に比例します。風をオフにしたときと非表示タブでは粒子の更新が止まります。
 
 背景地図の出典は[国土地理院（標準地図）](https://maps.gsi.go.jp/development/ichiran.html#std)です。
+
+## 降水ナウキャスト（5分）のデコード
+
+`JMA_NOWC` は1 km格子の `Prr05lv_FH0005-0100` を読み込みます。`rr(time, lat, lon)` は5〜60分先の12時刻の降水強度（mm/h）です。`time` は各5分区間の終了時刻（UTC）、欠測は `NaN`、無降水はゼロです。[気象庁の5分版フォーマット](https://www.data.jma.go.jp/suishin/shiyou/pdf/no11801)
+
+```python
+from lib.jma_nowc import JMA_NOWC
+
+forecast = JMA_NOWC.read_file(
+    "data/Z__C_RJTD_20210817090000_NOWC_GPV_Ggis1km_Prr05lv_FH0005-0100_grib2.bin"
+)
+ds = forecast.to_xarray()
+```
